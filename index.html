@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>Document</title>
+  <title>Dharani - Portfolio</title>
   <script src="https://ajax.googleapis.com/ajax/libs/angularjs/1.5.6/angular.min.js"></script>
   <style>
     * {
       margin: 0;
       padding: 0;
       font-family: sans-serif;
+      box-sizing: border-box;
     }
 
     body {
@@ -20,13 +21,132 @@
     .container {
       width: 100%;
       height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Navbar Styles */
+    .navbar {
+      display: flex;
+      justify-content: center;
+      background: #333;
+      padding: 10px;
+      flex-shrink: 0;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: white;
+      padding: 10px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      transition: 0.3s;
+    }
+
+    .nav-btn:hover {
+      background: #555;
+    }
+
+    .nav-btn.active {
+      border-bottom: 3px solid #ffc600;
+    }
+
+    /* Resume Styles */
+    .resume-container {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      background: white;
+      margin: 20px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+      max-width: 1000px;
+      width: 95%;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .resume-header {
+      text-align: center;
+      margin-bottom: 20px;
+      border-bottom: 2px solid #ffc600;
+      padding-bottom: 20px;
+    }
+
+    .resume-header h1 {
+      font-size: 36px;
+      margin-bottom: 10px;
+    }
+
+    .resume-header p {
+      font-size: 16px;
+      color: #555;
+    }
+
+    .resume-section {
+      margin-bottom: 30px;
+    }
+
+    .resume-section h2 {
+      font-size: 24px;
+      border-left: 5px solid #ffc600;
+      padding-left: 10px;
+      margin-bottom: 15px;
+      background: #f9f9f9;
+      padding: 10px;
+    }
+
+    .resume-content {
+        padding-left: 15px;
+    }
+
+    .resume-content ul {
+        list-style-type: none;
+    }
+
+    .resume-content li {
+        margin-bottom: 5px;
+    }
+
+    .job {
+      margin-bottom: 20px;
+    }
+
+    .job-title {
+      font-weight: bold;
+      font-size: 18px;
+    }
+
+    .job-company {
+      font-style: italic;
+      color: #666;
+      margin-bottom: 5px;
+    }
+
+    .job-details {
+        list-style-type: disc !important;
+        padding-left: 20px;
+    }
+
+    .job-details li {
+      margin-bottom: 8px;
+    }
+
+    /* App Styles (Preserved/Adapted) */
+    .app-container {
+      flex: 1;
+      overflow-y: auto;
+      padding-top: 20px;
+      width: 100%;
     }
 
     .search {
       border-radius: 5px;
       display: flex;
       margin: auto;
-      margin-top: 60px;
+      /* margin-top: 60px; removed to fit container */
       font-size: 40px;
       width: 250px;
       height: 50px;
@@ -37,6 +157,7 @@
     .dropdown {
       width: 100px;
       margin: auto;
+      position: relative;
     }
 
     .dropbtn {
@@ -46,6 +167,7 @@
       width: 100px;
       height: 40px;
       background-color: white;
+      cursor: pointer;
     }
 
     .dropdown:hover #arrow {
@@ -61,12 +183,15 @@
 
     .dropdown-content {
       opacity: 0;
-      position: fixed;
+      position: absolute;
+      z-index: 10;
+      transition: opacity 0.3s;
+      pointer-events: none;
     }
 
     .dropdown:hover .dropdown-content {
       opacity: 1;
-      position: absolute;
+      pointer-events: auto;
       width: 150px;
       margin-left: -20px;
       background-color: white;
@@ -74,23 +199,26 @@
       box-shadow: 0 5px 5px 0 rgba(0, 0, 0, 0.3);
     }
 
-    p {
+    .dropdown-content p {
       text-align: center;
       display: block;
       padding: 10px;
       font-size: 17px;
       cursor: pointer;
+      margin: 0;
     }
     
-    p:hover {
+    .dropdown-content p:hover {
       background-color: lightgrey;
     }
     
     .table {
-      margin: 40px;
+      margin: 40px auto;
       background-color: white;
       height: auto;
-      min-width: 900px;
+      width: 90%;
+      max-width: 1200px;
+      min-width: 600px;
       border-radius: 10px;
       border: 1px solid grey;
     }
@@ -99,16 +227,19 @@
       display: flex;
       justify-content: space-around;
       border-bottom: 1px solid grey;
+      background: #f1f1f1;
+      border-radius: 10px 10px 0 0;
     }
 
     .table-content {
       font-weight: lighter;
-      font-size: 10px;
+      font-size: 14px;
       display: flex;
       flex-shrink: 1;
       justify-content: space-around;
       border-bottom: 1px solid lightgrey;
       animation: downs 1s;
+      padding: 10px 0;
     }
 
     @keyframes downs {
@@ -127,32 +258,21 @@
 
     h4 {
       text-align: center;
-      padding: 20px;
+      padding: 10px;
+      word-break: break-word;
     }
 
-    h4:nth-child(1) {
-      width: 7%;
-      border-right: 1px solid lightgrey;
+    .table-header h4, .table-content h4 {
+        display: flex;
+        align-items: center;
+        justify-content: center;
     }
 
-    h4:nth-child(2) {
-      width: 20%;
-      border-right: 1px solid lightgrey;
-    }
-
-    h4:nth-child(3) {
-      width: 10%;
-      border-right: 1px solid lightgrey;
-    }
-
-    h4:nth-child(4) {
-      width: 50%;
-      border-right: 1px solid lightgrey;
-    }
-
-    h4:nth-child(5) {
-      width: 15%;
-    }
+    .table-header h4:nth-child(1), .table-content h4:nth-child(1) { width: 10%; border-right: 1px solid lightgrey; }
+    .table-header h4:nth-child(2), .table-content h4:nth-child(2) { width: 20%; border-right: 1px solid lightgrey; }
+    .table-header h4:nth-child(3), .table-content h4:nth-child(3) { width: 10%; border-right: 1px solid lightgrey; }
+    .table-header h4:nth-child(4), .table-content h4:nth-child(4) { width: 40%; border-right: 1px solid lightgrey; }
+    .table-header h4:nth-child(5), .table-content h4:nth-child(5) { width: 20%; }
 
     .loader {
       margin: auto;
@@ -164,13 +284,12 @@
       border-top: 40px solid white;
       border-bottom: 40px solid black;
       animation: loading 3s infinite;
-      /*animation-direction: alternate-reverse;*/
       animation-timing-function: linear;
     }
 
     @keyframes loading {
       0% {
-        transform: rotate();
+        transform: rotate(0deg);
       }
       100% {
         transform: rotate(360deg);
@@ -181,42 +300,140 @@
 
 <body>
   <div class="container" ng-app="myApp" ng-controller="apiCtrl as ctrl">
-    <input type="text" class="search" ng-model="bankName" placeholder="🔍 Search">
-    <div class="dropdown">
-      <button class="dropbtn">👨‍🏭</button>
-      <div class="dropdown-content">
-        <span id="arrow"></span>
-        <p ng-click="ctrl.cityFilter('BANGALORE')">Bangalore</p>
-        <p ng-click="ctrl.cityFilter('CHENNAI')">Chennai</p>
-        <p ng-click="ctrl.cityFilter('HYDERABAD')">Hyderabad</p>
-        <p ng-click="ctrl.cityFilter('MUMBAI')">Mumbai</p>
-        <p ng-click="ctrl.cityFilter('COCHIN')">Cochi</p>
+
+    <!-- Navigation -->
+    <div class="navbar">
+      <button class="nav-btn" ng-class="{active: ctrl.view === 'resume'}" ng-click="ctrl.view = 'resume'">Resume</button>
+      <button class="nav-btn" ng-class="{active: ctrl.view === 'app'}" ng-click="ctrl.view = 'app'">Bank Search App</button>
+    </div>
+
+    <!-- Resume Section -->
+    <div class="resume-container" ng-show="ctrl.view === 'resume'">
+      <div class="resume-header">
+        <h1>DHARANI</h1>
+        <p>Bangalore | dharanijayakanthan@gmail.com | +91-9786685574</p>
+      </div>
+
+      <div class="resume-section">
+        <h2>SUMMARY</h2>
+        <div class="resume-content">
+          <p>Lead front-end engineer with 7 years of experience in architecting scalable, configurable, and high-performing SaaS Marketing applications. Specialized in crafting Marketing SASS web solutions and Business solutions for fitness SASS from scratch using HTML, CSS, and JavaScript frameworks such as React.</p>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <h2>SKILLS</h2>
+        <div class="resume-content">
+          <ul>
+            <li><strong>Programming:</strong> JavaScript</li>
+            <li><strong>Frameworks:</strong> ReactJS, AngularJS, Angular, TypeScript</li>
+            <li><strong>Front End Skills:</strong> HTML5, CSS3, JSON, REST APIs, Responsive Web design, Front-End Security, CSS Pre-Processors(SCSS), NPM, Web Performance optimizations</li>
+            <li><strong>Libraries:</strong> Redux JS, CSS in JS (Styled Components), EsLint</li>
+            <li><strong>Build Tools:</strong> Babel, Hooks, Webpack, Vite</li>
+            <li><strong>Others:</strong> In-depth Code reviews, Testing / Debugging, Unit testing (Jest), Data Structures, Browser, AWS, JIRA, Problem solving, Jenkins, logging and monitoring, CI/CD, Mentoring, git</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <h2>EDUCATION</h2>
+        <div class="resume-content">
+          <p><strong>MS (Software Engineering) - Integrated 5 years</strong></p>
+          <p>VIT University, Vellore</p>
+        </div>
+      </div>
+
+      <div class="resume-section">
+        <h2>WORK EXPERIENCE</h2>
+        <div class="resume-content">
+
+          <div class="job">
+            <div class="job-title">MoEngage India Pvt. Ltd. | Lead Frontend Engineer → Senior Frontend Engineer → Frontend Engineer</div>
+            <div class="job-company">Bangalore, India | May 2021 - Present</div>
+            <ul class="job-details">
+               <li><strong>Pod Leadership & Team Management:</strong> Led the Outbounds pod, managing over 7 marketing channels. Responsibilities included OKR effort estimation, coordinating between SDK, Stats, and Analytics teams, conducting PR and technical design reviews, and overseeing the hiring and onboarding of new engineers.</li>
+               <li><strong>Micro-Frontend (MFE) Architecture:</strong> Spearheaded the development and implementation of the organization's first Micro-Frontend (MFE) architecture, slashing build-to-release time from 50 minutes to just 5 minutes.</li>
+               <li><strong>Form Builder Development:</strong> Engineered a reusable Form Builder using React controlled components, integrated with MoEngage's common component library. This tool cut the development effort for new forms by over 45% and was validated through pair programming with a team of 8 frontend engineers.</li>
+               <li><strong>Mentorship & Talent Development:</strong> Mentored and coached a team of 6 engineers across junior and senior levels, fostering their professional growth and contributing to their career advancement within the company.</li>
+               <li><strong>Device Analytics Platform (Senior FE):</strong> Directed the front-end development of a new device analytics page, creating a suite of ~10 versatile, reusable widget components. This enabled the seamless Integration in 10 existing marketing channels within a compressed one-week timeframe.</li>
+               <li><strong>Component Library & Standardization:</strong> Designed, built, and standardized a set of atomic components that were adopted organization-wide. Consolidated these components into a common package to ensure design consistency and accelerate development.</li>
+               <li><strong>Email Channel Enhancement:</strong> Integrated advanced features into the email marketing channel, including Localization, Subscription Categories, Personalized Previews, and Control Groups. These enhancements contributed to a 15% average increase in client email open and click rates.</li>
+               <li><strong>New Channel Development:</strong> Pioneered the integration of new marketing channels (RCS, MMS, and Connected Apps) into the MoEngage dashboard. This expansion led to a 90% adoption rate by the existing client base and secured new competitive deals.</li>
+               <li><strong>Push Template Strategy:</strong> Introduced a range of new native and non-native push templates, which successfully up-sold multiple clients from the base plan to higher-tier plans.</li>
+               <li><strong>Campaign Ecosystem Integration (FE):</strong> Integrated Push campaigns into the Journey (flow) builder and introduced A/B testing and custom template capabilities across multiple channels. These highly-requested features directly contributed to a reduction in account churn.</li>
+               <li><strong>Platform Modernization:</strong> Revamped the entire Push ecosystem (including analytics, configuration, and settings) as an Individual Contributor (IC), successfully migrating the codebase from AngularJS to React.</li>
+               <li><strong>Technical Documentation:</strong> Authored comprehensive Confluence documentation for the Solution Engineering team, empowering them to resolve common client-facing concerns efficiently and reduce support ticket resolution time.</li>
+            </ul>
+          </div>
+
+          <div class="job">
+            <div class="job-title">Spotbee Tech Pvt Ltd | Frontend Engineer</div>
+            <div class="job-company">April 2020 - May 2021</div>
+            <ul class="job-details">
+              <li>Creating multitennant SaaS application from end to end with features such as scheduling, payments and access control using Angular and Typescript.</li>
+              <li>Built PWA in react for the webstore and built Iframe webstore integration which can be embedded on clients websites with script.</li>
+              <li>Built a Video on demand platform which uses TUS protocol to upload videos.</li>
+            </ul>
+          </div>
+
+          <div class="job">
+            <div class="job-title">Gymday Technology Pvt Ltd | Frontend Engineer → Frontend Engineer Intern</div>
+            <div class="job-company">November 2018 - April 2020</div>
+            <ul class="job-details">
+              <li>Created a centralized repository of consistent styles using SASS and Tailwind CSS to accelerate development across new products.</li>
+              <li>Optimized and decreased the loading time of the primary CRM application by 80%, from 10 seconds to 2 seconds.</li>
+              <li>Developed multiple landing page versions using Gatsby to align with current marketing trends.</li>
+              <li>Fixed bugs and built reusable UI components for the company's CRM system.</li>
+            </ul>
+          </div>
+
+        </div>
       </div>
     </div>
-    <div class="loader" ng-show="loader">
-    </div>
-    <div class="table" ng-show="!loader">
-      <div class="table-header">
-        <h4>Bank Id</h4>
-        <h4>Bank Name</h4>
-        <h4>IFSC</h4>
-        <h4>Address</h4>
-        <h4>Branch</h4>
+
+    <!-- Bank Search App Section -->
+    <div class="app-container" ng-show="ctrl.view === 'app'">
+      <input type="text" class="search" ng-model="bankName" placeholder="🔍 Search">
+      <div class="dropdown">
+        <button class="dropbtn">👨‍🏭</button>
+        <div class="dropdown-content">
+          <span id="arrow"></span>
+          <p ng-click="ctrl.cityFilter('BANGALORE')">Bangalore</p>
+          <p ng-click="ctrl.cityFilter('CHENNAI')">Chennai</p>
+          <p ng-click="ctrl.cityFilter('HYDERABAD')">Hyderabad</p>
+          <p ng-click="ctrl.cityFilter('MUMBAI')">Mumbai</p>
+          <p ng-click="ctrl.cityFilter('COCHIN')">Cochi</p>
+        </div>
       </div>
-      <div class="table-content" ng-repeat="item in ctrl.dataArray | filter:bankName">
-        <h4>{{item.bank_id}}</h4>
-        <h4>{{item.bank_name}}</h4>
-        <h4>{{item.ifsc}}</h4>
-        <h4>{{item.address}}</h4>
-        <h4>{{item.branch}}</h4>
+      <div class="loader" ng-show="loader">
+      </div>
+      <div class="table" ng-show="!loader">
+        <div class="table-header">
+          <h4>Bank Id</h4>
+          <h4>Bank Name</h4>
+          <h4>IFSC</h4>
+          <h4>Address</h4>
+          <h4>Branch</h4>
+        </div>
+        <div class="table-content" ng-repeat="item in ctrl.dataArray | filter:bankName">
+          <h4>{{item.bank_id}}</h4>
+          <h4>{{item.bank_name}}</h4>
+          <h4>{{item.ifsc}}</h4>
+          <h4>{{item.address}}</h4>
+          <h4>{{item.branch}}</h4>
+        </div>
       </div>
     </div>
   </div>
+
   <script>
     angular.module('myApp', []).controller('apiCtrl', function($scope, $http) {
       var app = this;
+      app.view = 'resume'; // Default view
+
       $scope.loader = true;
       app.cityFilter = function(data) {
+        $scope.loader = true;
         $http.get('https://app.fyle.in/api/bank_branches?city=' + data + '&offset=0&limit=50').then(function(data) {
           app.dataArray = data.data;
           $scope.loader = false;
